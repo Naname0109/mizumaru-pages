@@ -5,71 +5,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>みずまる - もう、枯らさない。水やり管理アプリ</title>
   <meta name="description" content="観葉植物の水やり管理アプリ。品種ごとの水やり周期で自動リマインド。成長フォトで変化を記録。">
-  <meta name="theme-color" content="#4CAF50">
+  <meta name="theme-color" content="#FBF6EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1E1A15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="mascot.png">
   <style>
-    :root { --primary: #4CAF50; --accent: #4FC3F7; --ink: #22301F; --bg: #FAFDF8; --muted: #54655A; }
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ink); background: var(--bg); margin: 0; line-height: 1.7; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; }
-    header { text-align: center; padding: 48px 0 24px; }
-    .icon { display: inline-block; width: 88px; height: 88px; background: linear-gradient(135deg, var(--primary), var(--accent)); border-radius: 22px; line-height: 88px; font-size: 44px; color: white; }
-    h1 { font-size: 28px; font-weight: 700; margin: 16px 0 8px; }
-    .tagline { color: var(--muted); margin: 0 0 32px; }
-    .cta { display: inline-block; background: var(--primary); color: white; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 700; margin: 16px 8px; }
-    section { background: white; border-radius: 16px; padding: 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.06); }
-    h2 { font-size: 18px; margin: 0 0 12px; }
-    ul { padding-left: 20px; }
-    .features { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-    .features li { background: #E8F5E9; padding: 6px 12px; border-radius: 8px; font-size: 14px; }
-    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0; }
-    footer a { color: var(--muted); margin: 0 8px; }
+    /* 色はアプリ本体の lib/theme/app_colors.dart と同じ値。ボタンの角丸はこのページだけ 8 */
+    :root {
+      color-scheme: light dark;
+      --bg: #FBF6EC; --sunk: #F4EBD8; --line: #EADFCB;
+      --primary: #467F3C; --on-primary: #FFFFFF; --name: #3F7A37;
+      --ink: #3B3127; --ink2: #75665A;
+    }
     @media (prefers-color-scheme: dark) {
-      :root { --ink: #E0E0E0; --bg: #121A14; --muted: #999; }
-      section { background: #1E2B20; border-color: rgba(255,255,255,.06); }
-      .features li { background: #253328; }
+      :root {
+        --bg: #1E1A15; --sunk: #2A2419; --line: #3D352A;
+        --primary: #9CCB84; --on-primary: #1E1A15; --name: #9CCB84;
+        --ink: #F1E9DA; --ink2: #C6B8A3;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--name); outline-offset: 3px; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 18px; }
+    .nb { display: inline-block; }
+
+    .top { background: linear-gradient(var(--sunk), var(--bg)); }
+    .top .wrap { padding-top: 32px; }
+    .lead { display: grid; grid-template-columns: 1fr 112px; align-items: end; column-gap: 8px; }
+    .lead img { width: 112px; height: 112px; display: block; }
+    h1 { font-size: 18px; font-weight: 700; color: var(--name); }
+    .tagline { font-size: 26px; font-weight: 700; line-height: 1.4; margin-top: 8px; }
+    .sub { color: var(--ink2); margin-top: 16px; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 20px;
+      background: var(--primary); color: var(--on-primary); border-radius: 8px;
+      font-weight: 700; text-decoration: none;
+    }
+    .cta:active { transform: scale(.98); }
+
+    /* 実際の画面を 1 枚の画像から切り出して見せる */
+    .shot {
+      display: block; width: 100%; max-width: 360px; background: #FBF6EC url(screens.png) no-repeat;
+      background-size: 100% auto; border: 1px solid var(--line); border-radius: 20px;
+    }
+    .home { aspect-ratio: 360 / 490; background-position: 0 0; margin: 32px auto 0; }
+    .care { aspect-ratio: 360 / 256; background-position: 0 72.7%; }
+    .report { aspect-ratio: 360 / 184; background-position: 0 100%; }
+
+    .part { padding-top: 48px; }
+    h2 { font-size: 22px; font-weight: 700; line-height: 1.4; }
+    .part .shot { margin: 16px auto 0; }
+    ul { list-style: none; margin-top: 12px; }
+    li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    li:last-child { border-bottom: 0; }
+
+    footer { margin-top: 48px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+    footer .wrap { padding-top: 12px; padding-bottom: 32px; }
+    footer a { display: inline-block; padding: 12px 0; margin-right: 20px; }
+
+    @media (min-width: 800px) {
+      .top .wrap { display: grid; grid-template-columns: 1fr 360px; column-gap: 72px; align-items: center; padding-top: 56px; }
+      .lead { grid-template-columns: 1fr; }
+      .lead img { order: -1; width: 144px; height: 144px; margin: 0 0 12px -12px; }
+      .tagline { font-size: 38px; }
+      .cta { width: 260px; }
+      .home { margin: 0; }
+      .part { display: grid; grid-template-columns: 360px 1fr; column-gap: 72px; align-items: center; padding-top: 72px; }
+      .part .shot { margin: 0; grid-row: 1; }
+      .part.flip { grid-template-columns: 1fr 360px; }
+      .part.flip .shot { grid-column: 2; }
+      footer { margin-top: 72px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="icon">🌱</div>
-      <h1>みずまる</h1>
-      <p class="tagline">もう、枯らさない。水やりはみずまるにおまかせ。</p>
-      <a class="cta" href="https://apps.apple.com/app/id6780518136">App Store で入手</a>
-    </header>
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <div class="lead">
+          <div>
+            <h1>みずまる</h1>
+            <p class="tagline"><span class="nb">もう、</span><span class="nb">枯らさない。</span></p>
+          </div>
+          <img src="mascot.png" width="256" height="256" alt="じょうろを持ったしずくのキャラクター、みずまる">
+        </div>
+        <p class="sub">水やりはみずまるにおまかせ。</p>
+        <a class="cta" href="https://apps.apple.com/app/id6780518136">App Store で入手</a>
+      </div>
+      <span class="shot home" role="img" aria-label="ホーム画面。今日水やりをする植物が並び、「あげた」を押すと完了になる"></span>
+    </div>
+  </header>
 
-    <section>
-      <h2>品種に合わせた水やりリマインド</h2>
-      <ul class="features">
-        <li>🌿 30品種のプリセット</li>
-        <li>💧 水やり周期自動管理</li>
-        <li>❄️ 冬季調整</li>
-        <li>🔔 朝まとめ通知</li>
-        <li>📸 成長フォト</li>
-        <li>📊 レポート</li>
-      </ul>
+  <main class="wrap">
+    <section class="part">
+      <div>
+        <h2><span class="nb">品種に合わせた</span><span class="nb">水やりリマインド</span></h2>
+        <ul>
+          <li>品種別の水やり周期で自動リマインド</li>
+          <li>冬は水やりの間隔を調整</li>
+          <li>ワンタップで水やり完了、次回を自動計算</li>
+          <li>朝のまとめ通知と夕方のリマインド</li>
+          <li>ウィジェットでホーム画面から確認</li>
+        </ul>
+      </div>
+      <span class="shot care" role="img" aria-label="植物の画面。ポトスの水やり周期は 7 日ごと、冬は 14 日ごと"></span>
     </section>
 
-    <section>
-      <h2>主な機能</h2>
-      <ul>
-        <li>品種別の水やり周期で自動リマインド</li>
-        <li>ワンタップで水やり完了、次回を自動計算</li>
-        <li>朝のまとめ通知 + 夕方リマインド</li>
-        <li>成長フォトで植物の変化を記録</li>
-        <li>ストリーク + バッジで習慣化サポート</li>
-        <li>ウィジェットでホーム画面から確認</li>
-        <li>水やりの管理はオフラインでも使えます</li>
-      </ul>
+    <section class="part flip">
+      <div>
+        <h2><span class="nb">お世話の記録が</span><span class="nb">残る</span></h2>
+        <ul>
+          <li>成長フォトで植物の変化を記録</li>
+          <li>レポートで今月の水やりをふり返る</li>
+          <li>ストリークとバッジで習慣化をサポート</li>
+          <li>水やりの管理はオフラインでも使えます</li>
+        </ul>
+      </div>
+      <span class="shot report" role="img" aria-label="レポート画面。水やりをした日に印が付いたカレンダー"></span>
     </section>
+  </main>
 
-    <footer>
+  <footer>
+    <div class="wrap">
       <a href="privacy.html">プライバシーポリシー</a>
-      ・
       <a href="terms.html">利用規約</a>
       <p>&copy; 2026 Masahiro Akebi</p>
-    </footer>
-  </div>
+    </div>
+  </footer>
 </body>
 </html>
